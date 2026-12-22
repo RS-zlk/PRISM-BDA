@@ -1,0 +1,69 @@
+{
+  "BRIGHT_Turkey": {
+    "total_tiles": 946,
+    "chosen_orientations": {
+      "turkey_01": "N_to_S",
+      "turkey_02": "S_to_N",
+      "turkey_03": "E_to_W",
+      "turkey_04": "N_to_S",
+      "turkey_05": "S_to_N",
+      "turkey_06": "W_to_E"
+    },
+    "min_train_test_distance_m": 312.49,
+    "splits": {
+      "train": {
+        "tiles": 661,
+        "pure_gt_tiles": 597,
+        "n_instances": 84070,
+        "n_intact": 80648,
+        "n_damaged_2cls": 3422,
+        "n_damaged_orig": 2056,
+        "n_destroyed_orig": 1366
+      },
+      "val": {
+        "tiles": 92,
+        "pure_gt_tiles": 85,
+        "n_instances": 10757,
+        "n_intact": 10217,
+        "n_damaged_2cls": 540,
+        "n_damaged_orig": 306,
+        "n_destroyed_orig": 234
+      },
+      "test": {
+        "tiles": 193,
+        "pure_gt_tiles": 175,
+        "n_instances": 16874,
+        "n_intact": 16032,
+        "n_damaged_2cls": 842,
+        "n_damaged_orig": 550,
+        "n_destroyed_orig": 292
+      }
+    }
+  },
+  "Turkey_Nurdagi": {
+    "total_tiles": 114,
+    "n_instances": 4188,
+    "n_intact": 3492,
+    "n_damaged_2cls": 696
+  },
+  "Japan_Noto_Clean_Eval": {
+    "candidate_high_valid_tiles": 346,
+    "alignment_passed_tiles": 137,
+    "selected_tiles": 100,
+    "unique_source_buildings": 9480,
+    "cross_tile_duplicate_buildings": 0,
+    "mean_edge_ncc": 0.3306,
+    "mean_est_shift_px": 2.18,
+    "n_instances": 9480,
+    "n_intact": 9051,
+    "n_damaged_2cls": 429,
+    "by_post_layer": {
+      "20240102noto_wazimahigashi_0102do": 3,
+      "20240102noto_wazimanaka_0102do": 3,
+      "20240102noto_wazimanishi_0111do": 24,
+      "20240102noto_suzu_0102do": 23,
+      "20240102_noto_anamizu_0105do": 20,
+      "20240102_noto_nanao_0105do": 27
+    }
+  }
+}

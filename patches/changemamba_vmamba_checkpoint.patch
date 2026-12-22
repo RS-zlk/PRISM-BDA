@@ -1,0 +1,14 @@
+diff --git a/changedetection/models/vmamba.py b/changedetection/models/vmamba.py
+index d821580..73c5da3 100644
+--- a/changedetection/models/vmamba.py
++++ b/changedetection/models/vmamba.py
+@@ -1359,8 +1359,8 @@ class VSSBlock(nn.Module):
+         return x
+ 
+     def forward(self, input: torch.Tensor):
+-        if self.use_checkpoint:
+-            return checkpoint.checkpoint(self._forward, input)
++        if self.use_checkpoint and self.training:
++            return checkpoint.checkpoint(self._forward, input, use_reentrant=False)
+         else:
+             return self._forward(input)

@@ -1,0 +1,36 @@
+# Python / Caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# Datasets, Outputs, Weights & Third-Party Clones (not tracked)
+datasets/
+outputs/
+weights/
+third_party/
+
+# Large Binary & Raster Artifacts
+*.tif
+*.tiff
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.npz
+*.npy
+*.h5
+*.zip
+*.tar.gz
+
+# Logs & OS Artifacts
+*.log
+.DS_Store
+._*
+.vscode/
+.idea/
