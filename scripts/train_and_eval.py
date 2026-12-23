@@ -107,11 +107,22 @@ def compute_train_class_priors(train_ds: UnifiedBDADataset, num_classes: int) ->
         intact = 0
         damaged = 0
         for r in train_ds.records:
-            intact += int(r.get("n_intact", 0))
-            damaged += int(r.get("n_damaged", 0))
+            intact += int(r.get("n_intact", 0) or 0)
+            if "n_damaged_2cls" in r and r["n_damaged_2cls"] != "":
+                damaged += int(r["n_damaged_2cls"])
+            elif "n_damaged" in r and r["n_damaged"] != "":
+                damaged += int(r["n_damaged"])
+            elif "n_damaged_orig" in r or "n_destroyed_orig" in r:
+                damaged += int(r.get("n_damaged_orig", 0) or 0) + int(r.get("n_destroyed_orig", 0) or 0)
         total = max(1, intact + damaged)
         if intact > 0 and damaged > 0:
             return [intact / total, damaged / total]
+        print(
+            "[WARN] compute_train_class_priors: failed to read positive intact/damaged counts "
+            "from split CSV (expected n_intact and n_damaged_2cls/n_damaged); "
+            "falling back to default [0.9593, 0.0407].",
+            flush=True,
+        )
     return [0.9593, 0.0407] if num_classes == 2 else [0.95, 0.025, 0.025]
 
 
@@ -267,6 +278,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--ctx-alpha-init", type=float, default=0.0, help="门控残差缩放因子 ctx_alpha 初始值（默认 0.0；P0 修复实验用 0.1）")
     p.add_argument("--no-wd-ctx-alpha", action="store_true", help="对 ctx_alpha 参数关闭 AdamW weight decay")
     p.add_argument("--la-tau", type=float, default=0.0, help="V2：Logit Adjustment 先验平滑系数 (>0 时替换手工加权 FocalLoss，推荐 0.5)")
+    p.add_argument("--class-priors", type=str, default=None, help="可选：显式指定逗号分隔的类别先验（例如 '0.9593,0.0407'）；未指定时自动从训练集 CSV 统计")
     p.add_argument("--proposal-start-ratio", type=float, default=0.70, help="开启在线分水岭预测实例微调的轮次比例（45 轮推荐 0.55）")
     p.add_argument("--init-loc-ckpt", type=Path, default=None, help="可选：从 Stage-0 xBD-Pre 灾前定位预训练权重初始化")
     p.add_argument("--xbd-replay-root", type=Path, default=None, help="V2：可选 xBD_Pre 目录，开启分步反传抗遗忘灾前定位回放")
@@ -291,7 +303,12 @@ def main() -> None:
     bt_csv = args.splits_dir / "bright_turkey_spatial_splits.csv"
     train_ds = UnifiedBDADataset(bt_dir, bt_csv, split="train", transform=BitemporalTrainTransform())
     val_ds = UnifiedBDADataset(bt_dir, bt_csv, split="val", transform=None)
-    class_priors = compute_train_class_priors(train_ds, args.num_classes)
+    if args.class_priors:
+        class_priors = [float(x.strip()) for x in args.class_priors.split(",") if x.strip()]
+        if len(class_priors) != args.num_classes:
+            raise ValueError(f"--class-priors 长度 ({len(class_priors)}) 与 --num-classes ({args.num_classes}) 不一致")
+    else:
+        class_priors = compute_train_class_priors(train_ds, args.num_classes)
 
     cfg_dump = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}
     cfg_dump["computed_train_class_priors"] = [round(x, 6) for x in class_priors]

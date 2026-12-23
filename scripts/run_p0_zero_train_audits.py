@@ -321,9 +321,9 @@ def audit_dataset_counts(ds_root: Path, splits_dir: Path, xbd_root: Path) -> dic
                 sp = row.get("split", "test")
                 st = by_split.setdefault(sp, {"tiles": 0, "n_buildings_csv": 0, "n_intact_csv": 0, "n_damaged_csv": 0})
                 st["tiles"] += 1
-                st["n_buildings_csv"] += int(row.get("n_buildings", 0) or 0)
+                st["n_buildings_csv"] += int(row.get("n_instances", row.get("n_buildings", 0)) or 0)
                 st["n_intact_csv"] += int(row.get("n_intact", 0) or 0)
-                st["n_damaged_csv"] += int(row.get("n_damaged", 0) or 0)
+                st["n_damaged_csv"] += int(row.get("n_damaged_2cls", row.get("n_damaged", 0)) or 0)
         csv_summary[name] = by_split
     res["csv_raw_counts"] = csv_summary
 
